@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // ▼ 선생님 구글 계정 이메일로 바꾸세요 (firebase-config.js 와 똑같이)
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email in ['pzqmox0923@gmail.com'];
+    }
+
+    function validNick(n) { return n is string && n.size() >= 1 && n.size() <= 12; }
+    function path(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+
+    // 학번 → 기기. 학번은 관리자와 본인만 볼 수 있어요.
+    // 문서 이름이 학번이라 같은 학번으로 두 번 등록할 수 없어요.
+    match /students/{sid} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && sid.matches('^[0-9]{4,10}$')
+        && request.resource.data.keys().hasOnly(['uid', 'nickname', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && validNick(request.resource.data.nickname)
+        && request.resource.data.createdAt == request.time
+        && !exists(path('owners', request.auth.uid));
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname'])
+        && validNick(request.resource.data.nickname);
+      allow delete: if isAdmin();
+    }
+
+    // 기기 → 학번. 한 기기는 학번 하나만 등록할 수 있어요.
+    match /owners/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['sid'])
+        && getAfter(path('students', request.resource.data.sid)).data.uid == uid;
+      allow delete: if isAdmin();
+    }
+
+    // 공개 순위: 학번 없이 닉네임, 점수, 칭호, 풀이 시간만
+    match /ranks/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && exists(path('owners', uid))
+        && request.resource.data.keys().hasOnly(['nickname', 'score', 'title', 'timeMs', 'updatedAt'])
+        && request.resource.data.nickname
+             == getAfter(path('students', get(path('owners', uid)).data.sid)).data.nickname
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0 && request.resource.data.score <= 10
+        && request.resource.data.timeMs is int
+        && request.resource.data.timeMs >= 5000 && request.resource.data.timeMs <= 7200000
+        && request.resource.data.title is string && request.resource.data.title.size() <= 30
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+  }
+}
