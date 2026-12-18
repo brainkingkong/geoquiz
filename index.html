@@ -78,11 +78,33 @@ h1,h2,.pill,.score,.go-row strong,.w7 .item strong,.panel h3,.notehead h3,.conce
 .fields input{min-height:50px;padding:0 16px;border-radius:14px;border:1px solid #ffffffd0;background:linear-gradient(#ffffff55,#ffffff2a);color:#fff;font:18px "Dotum","돋움","Nanum Gothic",sans-serif;text-shadow:0 1px 2px #0a3a7a80;box-shadow:inset 0 1px 3px #0a3a7a30}
 .fields input::placeholder{color:#ffffffb8}
 .fields input:focus{outline:3px solid #ffd23f;outline-offset:1px}
+.fields .hint{align-self:flex-start;font-size:14px;font-weight:700;padding:3px 10px;border-radius:99px;background:#0a3a7a59}
 .jmsg{min-height:22px;margin:0;color:#fff;font-size:15px;text-align:center;text-shadow:0 1px 3px #0a3a7a}
 .jmsg.err{color:#fff;background:#e2445fcc;padding:4px 14px;border-radius:99px;text-shadow:none}
 @media (max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="cover" class="screen on">
+<style>
+.memo{position:fixed;top:14px;left:14px;z-index:2;width:230px;aspect-ratio:1;display:flex;flex-direction:column;border-radius:0;padding:0 6px 6px;background:linear-gradient(115deg,#fff0 35%,#ffffff40 40%,#fff0 48%),linear-gradient(#c3dcf3d0,#94bde6c0 45%,#a6c9ecd0);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #0b2a4dcc;box-shadow:inset 0 0 0 1px #ffffffb0,0 10px 28px #00143055;pointer-events:none}
+.memo .mt{display:flex;align-items:center;gap:6px;height:28px;padding-left:4px;font-size:13px;color:#0c1f36;text-shadow:0 0 6px #fff,0 0 3px #fff}
+.memo .mt svg{width:16px;height:16px;flex:none}
+.memo .mt .sp{flex:1}
+.memo .caps{display:flex;align-self:flex-start;border:1px solid #2a4868;border-top:0;border-radius:0;overflow:hidden}
+.memo .caps i{width:22px;height:17px;display:grid;place-items:center;font-style:normal;font-size:10px;color:#1c344f;background:linear-gradient(#e8f2fb,#bcd3ea 50%,#a8c4e2 51%,#c9ddf1);border-left:1px solid #2a4868}
+.memo .caps i:first-child{border-left:0}
+.memo .caps i.cl{width:36px;color:#fff;background:linear-gradient(#e8a493,#d2563c 50%,#c0381c 51%,#de7a5c)}
+.memo .mm{display:flex;gap:9px;padding:3px 7px;font-size:11px;white-space:nowrap;overflow:hidden;color:#1b2b3d;background:#f5f8fb;border:1px solid #6f8fae;border-bottom:0}
+.memo .mb{flex:1;min-height:0;padding:10px 12px;background:#fff;border:1px solid #6f8fae;font:700 20px/1.5 "Gulim","굴림","Nanum Gothic",sans-serif;color:#111;word-break:keep-all}
+.memo .mb::after{content:"";display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:-3px;background:#111;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (max-width:900px){.memo{position:relative;top:auto;left:auto;margin:0 auto 14px}}
+</style>
+<div class="memo" aria-label="안내 메모">
+  <div class="mt"><svg viewBox="0 0 16 16"><rect x="2.5" y="1.5" width="11" height="13" rx="1" fill="#fff" stroke="#4d6f93"/><path d="M5 5h6M5 7.5h6M5 10h4" stroke="#7aa0c6"/></svg>안내.txt - 메모장<span class="sp"></span><span class="caps" aria-hidden="true"><i>&#8211;</i><i>&#9633;</i><i class="cl">&#10005;</i></span></div>
+  <div class="mm" aria-hidden="true"><span>파일(F)</span><span>편집(E)</span><span>서식(O)</span><span>보기(V)</span></div>
+  <div class="mb">순위에는 닉네임만 표시됩니다!!!!!</div>
+</div>
+
   <div class="hello">
     <div class="ttl"><h1 class="gtxt">통합사회 테스트<b>지리편</b></h1><div class="line"></div></div>
     <form class="area join" id="joinForm" novalidate>
@@ -91,8 +113,8 @@ h1,h2,.pill,.score,.go-row strong,.w7 .item strong,.panel h3,.notehead h3,.conce
         <strong id="startLabel">시작하기</strong>
       </button>
       <div class="fields">
-        <label>학번<input id="sid" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예시: 2501"></label>
-        <label>닉네임<input id="nick" autocomplete="off" maxlength="12"></label>
+        <label>학번<input id="sid" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="예시: 2501"><span class="hint">무조건 본인 학번!!!!!!</span></label>
+        <label>닉네임<input id="nick" autocomplete="off" maxlength="12"><span class="hint">본명 쓸 필요X</span></label>
       </div>
       <p class="jmsg" id="joinMsg" role="status"></p>
     </form>
@@ -206,6 +228,7 @@ h1,h2,.pill,.score,.go-row strong,.w7 .item strong,.panel h3,.notehead h3,.conce
     <small>당신은</small>
     <div class="score orb" id="badges"></div>
     <h2 id="bestName"></h2>
+    <span class="who7" id="resWho"></span>
     <span class="time" id="resTime"></span>
     <p class="savemsg" id="saveMsg"></p>
   </div>
@@ -249,6 +272,8 @@ h1,h2,.pill,.score,.go-row strong,.w7 .item strong,.panel h3,.notehead h3,.conce
 @media (max-width:520px){.ans{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
+.who7{font-size:18px;font-weight:700}
+.rrow .ep{font-weight:400;color:var(--mute);font-size:.85em;margin-left:4px}
 .savemsg{margin:0;font-size:16px;min-height:1.4em}
 .hero .time{font-size:18px;padding:4px 18px;border-radius:99px;background:#ffffff30;border:1px solid #ffffff90}
 #rankBox{position:fixed;inset:0;z-index:10;background:#0a3a7a40;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px}
@@ -387,55 +412,60 @@ let fb = null;
 async function initFB() {
   if (fb) return fb;
   if (!FB_ON) return null;
-  const [app, au, fs] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
+  const [app, fs] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-firestore.js")]);
   const a = app.initializeApp(firebaseConfig);
-  const auth = au.getAuth(a), db = fs.getFirestore(a);
-  await new Promise(r => { const u = au.onAuthStateChanged(auth, () => { u(); r(); }); });
-  if (!auth.currentUser) await au.signInAnonymously(auth);
-  fb = { auth, db, fs };
+  fb = { db: fs.getFirestore(a), fs };
   return fb;
 }
-let ME = null;
+let ME = null;               // { sid, nick }
+let lastRound = 0;
+let myRids = [];
+const keyOf = me => me.sid + "_" + me.nick;
+function loadMine() { try { myRids = JSON.parse(localStorage.getItem("geoRids") || "[]"); } catch { myRids = []; } }
+function saveMine() { try { localStorage.setItem("geoRids", JSON.stringify(myRids.slice(-200))); } catch {} }
 try { ME = JSON.parse(localStorage.getItem("geoMe") || "null"); } catch {}
 if (ME) { $("sid").value = ME.sid || ""; $("nick").value = ME.nick || ""; }
+loadMine();
 
-async function register(sid, nick) {
+// 학번 + 닉네임 확인. 처음이면 등록, 이미 있으면 닉네임이 맞아야 통과
+async function login(sid, nick) {
   const f = await initFB();
   if (!f) return;
-  const { auth, db, fs } = f, uid = auth.currentUser.uid;
-  const ownRef = fs.doc(db, "owners", uid), stRef = fs.doc(db, "students", sid);
-  const own = await fs.getDoc(ownRef);
-  if (own.exists()) {
-    const mine = own.data().sid;
-    if (mine !== sid) throw new Error(`이 기기는 이미 학번 ${mine}(으)로 등록되어 있어요.`);
-    const st = await fs.getDoc(stRef);
-    if (st.exists() && st.data().nickname !== nick) {
-      const b = fs.writeBatch(db);
-      b.update(stRef, { nickname: nick });
-      const rk = await fs.getDoc(fs.doc(db, "ranks", uid));
-      if (rk.exists()) { const r = rk.data(); b.set(fs.doc(db, "ranks", uid), { nickname: nick, score: r.score, title: r.title, timeMs: r.timeMs, updatedAt: fs.serverTimestamp() }); }
-      await b.commit();
-    }
-  } else {
-    const b = fs.writeBatch(db);
-    b.set(stRef, { uid, nickname: nick, createdAt: fs.serverTimestamp() });
-    b.set(ownRef, { sid });
-    try { await b.commit(); }
-    catch (e) {
-      if (e.code === "permission-denied") throw new Error("이미 등록된 학번이에요. 본인 학번이 맞다면 선생님께 말씀해 주세요.");
-      throw e;
-    }
+  const { db, fs } = f, key = sid + "_" + nick, kRef = fs.doc(db, "keys", key);
+  const k = await fs.getDoc(kRef);
+  if (k.exists()) return;
+  const b = fs.writeBatch(db);
+  b.set(fs.doc(db, "sids", sid), { nickname: nick, createdAt: fs.serverTimestamp() });
+  b.set(kRef, { sid, nickname: nick, count: 0, last: "", createdAt: fs.serverTimestamp() });
+  try { await b.commit(); }
+  catch (e) {
+    if (e.code === "permission-denied") throw new Error("이 학번은 다른 닉네임으로 등록되어 있어요. 처음에 쓴 닉네임을 정확히 입력해 주세요.");
+    throw e;
   }
 }
 
+// 도전 기록 저장 (회차마다 한 줄씩)
 async function submitScore(score, timeMs) {
   const f = await initFB();
-  if (!f || !ME) return "off";
-  const { auth, db, fs } = f, ref = fs.doc(db, "ranks", auth.currentUser.uid);
-  const old = await fs.getDoc(ref);
-  if (old.exists()) { const o = old.data(); if (o.score > score || (o.score === score && o.timeMs <= timeMs)) return "kept"; }
-  await fs.setDoc(ref, { nickname: ME.nick, score, title: TITLES[score] ?? "", timeMs, updatedAt: fs.serverTimestamp() });
-  return "saved";
+  if (!f || !ME) return null;
+  const { db, fs } = f, key = keyOf(ME), kRef = fs.doc(db, "keys", key);
+  for (let tryNo = 0; tryNo < 3; tryNo++) {
+    const k = await fs.getDoc(kRef);
+    if (!k.exists()) throw new Error("no-key");
+    const round = (k.data().count || 0) + 1;
+    const rRef = fs.doc(fs.collection(db, "ranks"));
+    const b = fs.writeBatch(db);
+    b.update(kRef, { count: round, last: rRef.id });
+    b.set(fs.doc(db, "links", rRef.id), { key });
+    b.set(rRef, { nickname: ME.nick, round, score, title: TITLES[score] ?? "", timeMs, createdAt: fs.serverTimestamp() });
+    try {
+      await b.commit();
+      myRids.push(rRef.id); saveMine();
+      return round;
+    } catch (e) {
+      if (tryNo === 2) throw e;
+    }
+  }
 }
 
 const fmtTime = ms => { const t = Math.round(ms / 1000); return `${Math.floor(t / 60)}'${String(t % 60).padStart(2, "0")}''`; };
@@ -447,17 +477,18 @@ async function openRank() {
   if (!FB_ON) { L.innerHTML = `<p class="rempty">순위 기능은 Firebase 설정 후에 사용할 수 있어요.</p>`; return; }
   L.innerHTML = `<p class="rempty">순위를 불러오는 중…</p>`;
   try {
-    const { auth, db, fs } = await initFB();
-    const snap = await fs.getDocs(fs.query(fs.collection(db, "ranks"), fs.limit(1000)));
-    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    const { db, fs } = await initFB();
+    const snap = await fs.getDocs(fs.query(fs.collection(db, "ranks"), fs.limit(3000)));
+    const rows = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.round && typeof r.score === "number")
       .sort((a, b) => b.score - a.score || a.timeMs - b.timeMs);
     if (!rows.length) { L.innerHTML = `<p class="rempty">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>`; return; }
+    const mine = new Set(myRids);
     let rank = 0, prev = null;
     L.innerHTML = rows.map((r, i) => {
       if (!prev || prev.score !== r.score || prev.timeMs !== r.timeMs) rank = i + 1;
       prev = r;
-      const me = r.id === auth.currentUser.uid;
-      return `<div class="rrow${me ? " me" : ""}"><span class="no${rank <= 3 ? " g" + rank : ""}">${rank}</span><span class="who"><b>${esc(r.nickname)}${me ? " (나)" : ""}</b><small>${esc(r.title)}</small></span><span class="sc">${esc(r.score)}점</span><span class="tm">${esc(fmtTime(r.timeMs))}</span></div>`;
+      const me = mine.has(r.id);
+      return `<div class="rrow${me ? " me" : ""}"><span class="no${rank <= 3 ? " g" + rank : ""}">${rank}</span><span class="who"><b>${esc(r.nickname)}<span class="ep">(${esc(r.round)})</span>${me ? " · 나" : ""}</b><small>${esc(r.title)}</small></span><span class="sc">${esc(r.score)}점</span><span class="tm">${esc(fmtTime(r.timeMs))}</span></div>`;
     }).join("");
     L.querySelector(".me")?.scrollIntoView({ block: "center" });
   } catch (e) {
@@ -475,10 +506,10 @@ $("joinForm").addEventListener("submit", async e => {
   const msg = $("joinMsg");
   msg.classList.remove("err");
   if (!/^[0-9]{4,10}$/.test(sid)) { msg.textContent = "학번을 숫자로 입력해 주세요."; msg.classList.add("err"); $("sid").focus(); return; }
-  if (!nick || nick.length > 12) { msg.textContent = "닉네임을 1~12자로 입력해 주세요."; msg.classList.add("err"); $("nick").focus(); return; }
+  if (!nick || nick.length > 12 || nick.includes("/")) { msg.textContent = "닉네임은 1~12자로, / 없이 입력해 주세요."; msg.classList.add("err"); $("nick").focus(); return; }
   $("startBtn").disabled = true; $("startLabel").textContent = "확인 중…"; msg.textContent = "";
   try {
-    await register(sid, nick);
+    await login(sid, nick);
     ME = { sid, nick };
     try { localStorage.setItem("geoMe", JSON.stringify(ME)); } catch {}
     start();
@@ -554,11 +585,13 @@ function renderResult() {
   $("grid").style.display = wrong.length ? "" : "block";
 }
 
-let saving = null;
 function saveNow() {
-  $("saveMsg").textContent = "";
-  saving = submitScore(scoreNow(), S.timeMs).then(r => {
-    $("saveMsg").textContent = r === "saved" ? "내 기록이 순위에 올라갔어요" : r === "kept" ? "이전 최고 기록이 순위에 남아 있어요" : "";
+  $("saveMsg").textContent = ""; $("resWho").textContent = ME ? ME.nick : "";
+  submitScore(scoreNow(), S.timeMs).then(round => {
+    if (!round) return;
+    lastRound = round;
+    $("resWho").textContent = `${ME.nick} · ${round}번째 도전`;
+    $("saveMsg").textContent = "이번 기록이 순위에 올라갔어요";
   }).catch(() => { $("saveMsg").textContent = "기록을 저장하지 못했어요"; });
 }
 
@@ -603,7 +636,11 @@ function openDetail(i) {
 }
 function closeDetail() { S.open = -1; $("detail").classList.remove("on"); }
 
-$("retryBtn").addEventListener("click", () => { S = { screen: "cover", order: [], picks: [], idx: 0, note: false, open: -1 }; show("cover"); });
+$("retryBtn").addEventListener("click", () => {
+  if (ME) { $("sid").value = ME.sid; $("nick").value = ME.nick; }
+  $("joinMsg").textContent = ""; $("joinMsg").classList.remove("err");
+  show("cover");
+});
 const SHARE_URL = location.origin + location.pathname;
 let toastT;
 $("shareBtn").addEventListener("click", async () => {
